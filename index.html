@@ -22,6 +22,11 @@
       background: rgba(255,255,255,.88);
       backdrop-filter: blur(6px);
     }
+    .tab-active{
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
   </style>
 </head>
 <body class="min-h-screen text-gray-900 antialiased">
@@ -33,8 +38,7 @@
       </div>
       <h1 class="mt-4 text-3xl md:text-4xl font-bold tracking-tight">Followers & Following Insight</h1>
       <p class="mt-2 text-gray-600 max-w-2xl">
-        Upload your exported Instagram JSON files to instantly analyze who doesn’t follow back,
-        mutuals, and account growth signals.
+        Upload your exported Instagram JSON files to analyze: followers, following, mutuals, not-following-back, and fans.
       </p>
     </header>
 
@@ -71,17 +75,25 @@
           class="px-5 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-800 font-semibold hover:bg-gray-50 transition">
           Clear
         </button>
-        <div id="status" class="text-sm text-gray-600"></div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <button id="copySummaryBtn"
+            class="px-4 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-800 font-semibold hover:bg-gray-50 transition">
+            Copy summary
+          </button>
+        </div>
+
+        <div id="status" class="w-full text-sm text-gray-600"></div>
       </div>
 
       <!-- End-feedback (Peek & End rule) -->
       <div id="endFeedback" class="hidden mt-4 px-4 py-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm font-medium">
-        ✅ Analysis complete. Scroll down to review your insights.
+        ✅ Analysis complete. Use the tabs below to explore results.
       </div>
     </section>
 
     <!-- Metrics -->
-    <section id="metrics" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <section id="metrics" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
       <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
         <p class="text-sm text-gray-500">Following</p>
         <p id="mFollowing" class="mt-1 text-3xl font-bold">0</p>
@@ -98,34 +110,65 @@
         <p class="text-sm text-gray-500">Not Following Back</p>
         <p id="mNotBack" class="mt-1 text-3xl font-bold text-red-600">0</p>
       </div>
-    </section>
-
-    <!-- Result Lists -->
-    <section id="results" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-white rounded-2xl border border-gray-200 p-4 md:p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-semibold text-lg">Not Following Back</h2>
-          <span id="countNotBack" class="text-sm px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200">0</span>
-        </div>
-        <input id="searchNotBack" placeholder="Search username..."
-          class="w-full mb-3 px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-200"/>
-        <ul id="listNotBack" class="max-h-[420px] overflow-auto space-y-2 pr-1"></ul>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-gray-200 p-4 md:p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-semibold text-lg">Fans (Follow You, You Don’t Follow)</h2>
-          <span id="countFans" class="text-sm px-2 py-1 rounded bg-green-50 text-green-700 border border-green-200">0</span>
-        </div>
-        <input id="searchFans" placeholder="Search username..."
-          class="w-full mb-3 px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-200"/>
-        <ul id="listFans" class="max-h-[420px] overflow-auto space-y-2 pr-1"></ul>
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+        <p class="text-sm text-gray-500">Fans</p>
+        <p id="mFans" class="mt-1 text-3xl font-bold">0</p>
       </div>
     </section>
 
-    <!-- Footer feedback -->
+    <!-- Tabs -->
+    <section id="tabsWrap" class="hidden mb-3">
+      <div class="flex flex-wrap gap-2">
+        <button data-tab="notBack" class="tabBtn px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 font-semibold hover:bg-gray-50 transition">
+          Not Following Back <span id="tNotBack" class="ml-2 text-xs px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">0</span>
+        </button>
+        <button data-tab="fans" class="tabBtn px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 font-semibold hover:bg-gray-50 transition">
+          Fans <span id="tFans" class="ml-2 text-xs px-2 py-0.5 rounded bg-green-50 text-green-700 border border-green-200">0</span>
+        </button>
+        <button data-tab="mutuals" class="tabBtn px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 font-semibold hover:bg-gray-50 transition">
+          Mutuals <span id="tMutuals" class="ml-2 text-xs px-2 py-0.5 rounded bg-gray-50 text-gray-700 border border-gray-200">0</span>
+        </button>
+        <button data-tab="followers" class="tabBtn px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 font-semibold hover:bg-gray-50 transition">
+          Followers <span id="tFollowers" class="ml-2 text-xs px-2 py-0.5 rounded bg-gray-50 text-gray-700 border border-gray-200">0</span>
+        </button>
+        <button data-tab="following" class="tabBtn px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 font-semibold hover:bg-gray-50 transition">
+          Following <span id="tFollowing" class="ml-2 text-xs px-2 py-0.5 rounded bg-gray-50 text-gray-700 border border-gray-200">0</span>
+        </button>
+
+        <div class="flex-1"></div>
+
+        <button id="exportCsvBtn"
+          class="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-900 font-semibold hover:bg-gray-50 transition">
+          Export CSV (current tab)
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel -->
+    <section id="panel" class="hidden bg-white rounded-2xl border border-gray-200 p-4 md:p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+        <div>
+          <h2 id="panelTitle" class="font-semibold text-lg">Results</h2>
+          <p id="panelHint" class="text-sm text-gray-500">Search and open profiles without lag.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+          <input id="searchInput" placeholder="Search username..."
+            class="w-full sm:w-80 px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-200"/>
+          <span id="panelCount" class="text-sm px-2 py-1 rounded bg-gray-50 text-gray-700 border border-gray-200 w-fit">0</span>
+        </div>
+      </div>
+
+      <ul id="panelList" class="max-h-[520px] overflow-auto space-y-2 pr-1"></ul>
+
+      <!-- End feedback for this section (Peek & End rule) -->
+      <div id="panelEndNote" class="mt-4 text-sm text-gray-600">
+        Tip: Use search to quickly find a username. Your data never leaves this page.
+      </div>
+    </section>
+
     <footer class="mt-8 text-center text-xs text-gray-500">
-      Built for clarity, low cognitive load, and all-day usability.
+      Premium-minimal UI: white/black/green, clear hierarchy, low cognitive load.
     </footer>
   </div>
 
@@ -138,21 +181,36 @@
     const endFeedback = document.getElementById('endFeedback');
 
     const metrics = document.getElementById('metrics');
-    const results = document.getElementById('results');
+    const tabsWrap = document.getElementById('tabsWrap');
+    const panel = document.getElementById('panel');
 
     const mFollowing = document.getElementById('mFollowing');
     const mFollowers = document.getElementById('mFollowers');
     const mMutuals = document.getElementById('mMutuals');
     const mNotBack = document.getElementById('mNotBack');
+    const mFans = document.getElementById('mFans');
 
-    const listNotBack = document.getElementById('listNotBack');
-    const listFans = document.getElementById('listFans');
-    const countNotBack = document.getElementById('countNotBack');
-    const countFans = document.getElementById('countFans');
-    const searchNotBack = document.getElementById('searchNotBack');
-    const searchFans = document.getElementById('searchFans');
+    const tNotBack = document.getElementById('tNotBack');
+    const tFans = document.getElementById('tFans');
+    const tMutuals = document.getElementById('tMutuals');
+    const tFollowers = document.getElementById('tFollowers');
+    const tFollowing = document.getElementById('tFollowing');
 
-    let cache = {
+    const tabBtns = Array.from(document.querySelectorAll('.tabBtn'));
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copySummaryBtn = document.getElementById('copySummaryBtn');
+
+    const panelTitle = document.getElementById('panelTitle');
+    const panelHint = document.getElementById('panelHint');
+    const panelCount = document.getElementById('panelCount');
+    const panelList = document.getElementById('panelList');
+    const searchInput = document.getElementById('searchInput');
+
+    let state = {
+      activeTab: 'notBack',
+      following: [],
+      followers: [],
+      mutuals: [],
       notBack: [],
       fans: []
     };
@@ -170,11 +228,8 @@
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          try {
-            resolve(JSON.parse(reader.result));
-          } catch (e) {
-            reject(new Error(`Invalid JSON in file: ${file.name}`));
-          }
+          try { resolve(JSON.parse(reader.result)); }
+          catch { reject(new Error(`Invalid JSON in file: ${file.name}`)); }
         };
         reader.onerror = () => reject(new Error(`Failed to read file: ${file.name}`));
         reader.readAsText(file);
@@ -186,7 +241,6 @@
         const url = new URL(href);
         const parts = url.pathname.split('/').filter(Boolean);
         if (!parts.length) return '';
-        // Handle /_u/username or /username
         if (parts[0] === '_u' && parts[1]) return parts[1].toLowerCase();
         return parts[0].toLowerCase();
       } catch {
@@ -196,14 +250,13 @@
 
     function parseFollowing(data) {
       const arr = data?.relationships_following;
-      if (!Array.isArray(arr)) throw new Error('Following JSON format not recognized.');
+      if (!Array.isArray(arr)) throw new Error('Following JSON format not recognized (expected relationships_following).');
 
       const usernames = [];
       for (const item of arr) {
         const fromTitle = (item?.title || '').trim().toLowerCase();
         const href = item?.string_list_data?.[0]?.href || '';
         const fromHref = extractUsernameFromHref(href);
-
         const username = fromTitle || fromHref;
         if (username) usernames.push(username);
       }
@@ -211,13 +264,13 @@
     }
 
     function parseFollowers(data) {
-      if (!Array.isArray(data)) throw new Error('Followers JSON format not recognized.');
+      if (!Array.isArray(data)) throw new Error('Followers JSON format not recognized (expected an array).');
 
       const usernames = [];
       for (const item of data) {
-        const stringData = item?.string_list_data?.[0];
-        const fromValue = (stringData?.value || '').trim().toLowerCase();
-        const fromHref = extractUsernameFromHref(stringData?.href || '');
+        const s = item?.string_list_data?.[0];
+        const fromValue = (s?.value || '').trim().toLowerCase();
+        const fromHref = extractUsernameFromHref(s?.href || '');
         const username = fromValue || fromHref;
         if (username) usernames.push(username);
       }
@@ -228,42 +281,113 @@
       return [...new Set(arr)].sort((a, b) => a.localeCompare(b));
     }
 
-    function renderList(target, items) {
-      if (!items.length) {
-        target.innerHTML = '<li class="text-sm text-gray-500 py-2">No users found.</li>';
+    function renderList(items, query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = q ? items.filter(u => u.includes(q)) : items;
+
+      panelCount.textContent = filtered.length;
+
+      if (!filtered.length) {
+        panelList.innerHTML = '<li class="text-sm text-gray-500 py-2">No users found.</li>';
         return;
       }
 
+      // Render fast: DocumentFragment, minimal DOM churn
       const frag = document.createDocumentFragment();
-      for (const u of items) {
+      for (const u of filtered) {
         const li = document.createElement('li');
-        li.className = 'flex items-center justify-between px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 hover:bg-white';
+        li.className = 'flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 hover:bg-white';
         li.innerHTML = `
-          <span class="font-medium text-gray-800">@${u}</span>
+          <div class="min-w-0">
+            <p class="font-medium text-gray-800 truncate">@${u}</p>
+            <p class="text-xs text-gray-500 truncate">instagram.com/${u}</p>
+          </div>
           <a href="https://instagram.com/${u}" target="_blank" rel="noopener"
-             class="text-xs px-2 py-1 rounded bg-white border border-gray-300 hover:border-green-300 hover:text-green-700 transition">
+             class="shrink-0 text-xs px-2 py-1 rounded bg-white border border-gray-300 hover:border-green-300 hover:text-green-700 transition">
             Open
           </a>
         `;
         frag.appendChild(li);
       }
-      target.innerHTML = '';
-      target.appendChild(frag);
+      panelList.innerHTML = '';
+      panelList.appendChild(frag);
     }
 
-    function applySearch() {
-      const q1 = searchNotBack.value.trim().toLowerCase();
-      const q2 = searchFans.value.trim().toLowerCase();
+    function setActiveTab(tabKey) {
+      state.activeTab = tabKey;
 
-      const filteredNotBack = q1 ? cache.notBack.filter(u => u.includes(q1)) : cache.notBack;
-      const filteredFans = q2 ? cache.fans.filter(u => u.includes(q2)) : cache.fans;
+      for (const btn of tabBtns) {
+        const isActive = btn.dataset.tab === tabKey;
+        btn.classList.toggle('tab-active', isActive);
+      }
 
-      renderList(listNotBack, filteredNotBack);
-      renderList(listFans, filteredFans);
+      const meta = {
+        notBack: { title: 'Not Following Back', hint: 'People you follow who don’t follow you back.' },
+        fans: { title: 'Fans', hint: 'People who follow you, but you don’t follow them.' },
+        mutuals: { title: 'Mutuals', hint: 'You follow each other.' },
+        followers: { title: 'Followers', hint: 'Your followers list from the JSON.' },
+        following: { title: 'Following', hint: 'Your following list from the JSON.' }
+      }[tabKey];
 
-      countNotBack.textContent = filteredNotBack.length;
-      countFans.textContent = filteredFans.length;
+      panelTitle.textContent = meta.title;
+      panelHint.textContent = meta.hint;
+
+      searchInput.value = '';
+      renderList(state[tabKey]);
     }
+
+    function downloadText(filename, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function toCsvRow(value) {
+      const s = String(value ?? '');
+      // Simple CSV escaping
+      if (/[,"\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    }
+
+    function exportCurrentTabToCsv() {
+      const key = state.activeTab;
+      const items = state[key] || [];
+      const header = 'username,profile_url\n';
+      const body = items.map(u => `${toCsvRow(u)},${toCsvRow(`https://instagram.com/${u}`)}`).join('\n');
+      downloadText(`instagram-${key}.csv`, header + body + '\n');
+      setStatus(`Exported ${items.length} rows from "${key}".`, 'success');
+    }
+
+    function copySummary() {
+      const summary =
+`Instagram Follow Analysis Summary
+Following: ${state.following.length}
+Followers: ${state.followers.length}
+Mutuals: ${state.mutuals.length}
+Not Following Back: ${state.notBack.length}
+Fans: ${state.fans.length}`;
+
+      navigator.clipboard?.writeText(summary)
+        .then(() => setStatus('Summary copied to clipboard.', 'success'))
+        .catch(() => {
+          downloadText('instagram-summary.txt', summary + '\n');
+          setStatus('Clipboard blocked by browser. Downloaded summary instead.', 'success');
+        });
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
+    exportCsvBtn.addEventListener('click', exportCurrentTabToCsv);
+    copySummaryBtn.addEventListener('click', copySummary);
+
+    searchInput.addEventListener('input', () => {
+      renderList(state[state.activeTab], searchInput.value);
+    });
 
     analyzeBtn.addEventListener('click', async () => {
       const followingFile = followingFileInput.files[0];
@@ -290,27 +414,37 @@
         const followingSet = new Set(following);
         const followersSet = new Set(followers);
 
-        const notBack = following.filter(u => !followersSet.has(u));  // you follow, they don't
-        const fans = followers.filter(u => !followingSet.has(u));     // they follow, you don't
-        const mutuals = following.filter(u => followersSet.has(u));
+        const notBack = following.filter(u => !followersSet.has(u));   // you follow, they don't
+        const fans = followers.filter(u => !followingSet.has(u));      // they follow, you don't
+        const mutuals = following.filter(u => followersSet.has(u));    // intersection
 
-        cache.notBack = notBack;
-        cache.fans = fans;
+        state.following = following;
+        state.followers = followers;
+        state.notBack = notBack;
+        state.fans = fans;
+        state.mutuals = mutuals;
 
         // Metrics
         mFollowing.textContent = following.length;
         mFollowers.textContent = followers.length;
         mMutuals.textContent = mutuals.length;
         mNotBack.textContent = notBack.length;
+        mFans.textContent = fans.length;
 
-        // Initial render
-        countNotBack.textContent = notBack.length;
-        countFans.textContent = fans.length;
-        renderList(listNotBack, notBack);
-        renderList(listFans, fans);
+        // Tab counts
+        tNotBack.textContent = notBack.length;
+        tFans.textContent = fans.length;
+        tMutuals.textContent = mutuals.length;
+        tFollowers.textContent = followers.length;
+        tFollowing.textContent = following.length;
 
         metrics.classList.remove('hidden');
-        results.classList.remove('hidden');
+        tabsWrap.classList.remove('hidden');
+        panel.classList.remove('hidden');
+
+        // Default to "Not Following Back" (most actionable), but user can switch
+        setActiveTab('notBack');
+
         endFeedback.classList.remove('hidden');
         setStatus('Done. Insights are ready.', 'success');
 
@@ -325,21 +459,23 @@
     clearBtn.addEventListener('click', () => {
       followingFileInput.value = '';
       followersFileInput.value = '';
-      searchNotBack.value = '';
-      searchFans.value = '';
-      cache.notBack = [];
-      cache.fans = [];
+      searchInput.value = '';
+      endFeedback.classList.add('hidden');
+
+      state = { activeTab: 'notBack', following: [], followers: [], mutuals: [], notBack: [], fans: [] };
 
       metrics.classList.add('hidden');
-      results.classList.add('hidden');
-      endFeedback.classList.add('hidden');
-      listNotBack.innerHTML = '';
-      listFans.innerHTML = '';
+      tabsWrap.classList.add('hidden');
+      panel.classList.add('hidden');
+
+      panelList.innerHTML = '';
+      panelCount.textContent = '0';
+
       setStatus('Cleared. Upload files to analyze again.');
     });
 
-    searchNotBack.addEventListener('input', applySearch);
-    searchFans.addEventListener('input', applySearch);
+    // Initial status
+    setStatus('Upload both files, then click Analyze.');
   </script>
 </body>
 </html>
